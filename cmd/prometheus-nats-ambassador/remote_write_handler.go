@@ -52,10 +52,16 @@ func (pubsub *ProxyConn) RemoteWriteHandler(w http.ResponseWriter, r *http.Reque
 		http.Error(w, "Content-Type must be application/x-protobuf", http.StatusBadRequest)
 		return
 	}
-	if r.Header.Get("X-Prometheus-Remote-Write-Version") != "0.1.0" {
-		logger.Warn("Unexpected X-Prometheus-Remote-Write-Version: %s", r.Header.Get("X-Prometheus-Remote-Write-Version"))
-		http.Error(w, "X-Prometheus-Remote-Write-Version must be 0.1.0", http.StatusBadRequest)
-		return
+
+	// Only needed to check if Prometheus Remote Write 1.0 is used, currently
+	// Content-Encoding: snappy // Prometheus
+	// Content-Encoding: zstd   // VictoriaMetrics
+	if enc == "snappy" {
+		if r.Header.Get("X-Prometheus-Remote-Write-Version") != "0.1.0" {
+			logger.Warn("Unexpected X-Prometheus-Remote-Write-Version: %s", r.Header.Get("X-Prometheus-Remote-Write-Version"))
+			http.Error(w, "X-Prometheus-Remote-Write-Version must be 0.1.0", http.StatusBadRequest)
+			return
+		}
 	}
 
 	// Read the raw binary body directly
@@ -172,7 +178,9 @@ func RelayPrometheusRemoteWrite(
 	// https://prometheus.io/docs/specs/prw/remote_write_spec/#protocol
 	req.Header.Set("Content-Type", "application/x-protobuf")
 	req.Header.Set("Content-Encoding", encVal)
-	req.Header.Set("X-Prometheus-Remote-Write-Version", "0.1.0")
+	if encVal == "snappy" {
+		req.Header.Set("X-Prometheus-Remote-Write-Version", "0.1.0")
+	}
 	req.Header.Set("User-Agent", userAgent)
 
 	// Send the request
