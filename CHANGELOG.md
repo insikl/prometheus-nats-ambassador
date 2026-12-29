@@ -2,9 +2,39 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.3] - 2026-12-29
+### Added
+- nil
+
+### Changed
+- fix remote write header checks for `zstd`
+
+### Removed
+- nil
+
+## [0.3.2] - 2026-03-02
+### Added
+- nil
+
+### Changed
+- update remote write logger `Info` to `Debug` level
+
+### Removed
+- nil
+
+## [0.3.1] - 2026-01-12
+### Added
+- nil
+
+### Changed
+- update module version
+- ignore `vendor/` for git
+
+### Removed
+- nil
+
 ## [0.3.0] - 2025-09-15
 ### Added
-
 - include user agent in HTTP calls
 - add support for detecting compression payload of `snappy` and `zstd`
 
@@ -16,7 +46,6 @@ All notable changes to this project will be documented in this file.
 
 ## [0.2.1] - 2025-08-18
 ### Added
-
 - nil
 
 ### Changed
@@ -27,7 +56,6 @@ All notable changes to this project will be documented in this file.
 
 ## [0.2.0] - 2025-08-06
 ### Added
-
 - new CLI option `-remotewrite` for remote write URL
 - new CLI option `-d` to show debug output logging
 

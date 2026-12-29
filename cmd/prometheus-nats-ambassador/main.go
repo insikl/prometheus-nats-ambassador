@@ -32,7 +32,7 @@ import (
 
 // Build information.
 const (
-	BuildVersion = "0.3.2"
+	BuildVersion = "0.3.3"
 )
 
 // Build information populated at build-time.
