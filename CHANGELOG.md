@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.3.3] - 2026-12-29
 ### Added
-- nil
+- make logger aware of `journald` with priority prefix
 
 ### Changed
 - fix remote write header checks for `zstd`
