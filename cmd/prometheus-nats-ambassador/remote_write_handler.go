@@ -168,11 +168,6 @@ func RelayPrometheusRemoteWrite(
 		encVal = "snappy"
 	}
 
-	// NOTE: will deprecate defaulting content-encoding and error out in future
-	if encVal != "snappy" {
-		return "", fmt.Errorf("Unknown content encoding type '%s'", encVal)
-	}
-
 	// Set the required Prometheus remote write headers from the input collected
 	// Prometheus Remote Write 1.0 spec
 	// https://prometheus.io/docs/specs/prw/remote_write_spec/#protocol

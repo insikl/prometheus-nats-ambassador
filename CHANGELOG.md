@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - fix remote write header checks for `zstd`
+- remove default check for `snappy`
 
 ### Removed
 - nil
