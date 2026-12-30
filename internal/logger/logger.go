@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"time"
 )
 
@@ -39,13 +40,35 @@ func (l LogLevel) String() string {
 	}
 }
 
+// map journald priority prefixes to LogLevel
+func (l LogLevel) sysdPriority() string {
+	switch l {
+	case FATAL:
+		return "<2>" // Critical
+	case ERROR:
+		return "<3>" // Error
+	case WARN:
+		return "<4>" // Warning
+	case INFO:
+		return "<6>" // Informational
+	case DEBUG:
+		return "<7>" // Debug
+	default:
+		return "<6>"
+	}
+}
+
 // Default log level we start with for filtering
 var (
 	currentLogLevel LogLevel = WARN
 	projectRoot     string
+	isJournald      bool
 )
 
 func init() {
+	// Detect if stdout is connected directly to systemd-journald
+	_, isJournald = os.LookupEnv("JOURNAL_STREAM")
+
 	// Find project root once at startup by looking for go.mod.
 	dir, err := os.Getwd()
 	if err != nil {
@@ -76,10 +99,18 @@ func SetLogLevel(level LogLevel) {
 	currentLogLevel = level
 }
 
+// Enable option to override journald priority prefix with timestamp
+func ForceTimestamp(force bool) {
+	if force {
+		isJournald = false
+	}
+}
+
 // logWithLevel is the internal logging function that handles formatting.
 func logWithLevel(level LogLevel, format string, v ...any) {
 	if level <= currentLogLevel {
 		// Create the final log message string.
+		var parts []string
 
 		// Create a timestamp with an explicit timezone.
 		// https://pkg.go.dev/time#pkg-constants
@@ -87,7 +118,17 @@ func logWithLevel(level LogLevel, format string, v ...any) {
 		// RFC1123Z    = "Mon, 02 Jan 2006 15:04:05 -0700"
 		// RFC3339     = "2006-01-02T15:04:05Z07:00"
 		timestamp := time.Now().Format(time.RFC822Z)
-		fileTrace := ""
+
+		// Build initial log details
+		// Example:
+		// <6>[INFO] starting
+		// 02 Jan 06 15:04 -0700 [INFO] starting
+		if isJournald {
+			parts = append(parts, fmt.Sprintf("%s[%s]", level.sysdPriority(), level))
+		} else {
+			// Keep explicit timestamp for sysvinit /usr/bin/daemon flat-file logs
+			parts = append(parts, fmt.Sprintf("%s [%s]", timestamp, level))
+		}
 
 		// If log level is set to `DEBUG` or  incoming level is `FATAL`.
 		// Locate file and line number that called it for easier debugging
@@ -106,17 +147,13 @@ func logWithLevel(level LogLevel, format string, v ...any) {
 					file = rel
 				}
 			}
-			fileTrace = fmt.Sprintf("%s:%d -", file, line)
+			parts = append(parts, fmt.Sprintf("%s:%d -", file, line))
 		}
 
-		msg := fmt.Sprintf(
-			"%s [%s] %s %s",
-			timestamp,
-			level,
-			fileTrace,
-			fmt.Sprintf(format, v...),
-		)
-		log.Println(msg)
+		parts = append(parts, fmt.Sprintf(format, v...))
+
+		// Join parts cleanly with a single space
+		log.Println(strings.Join(parts, " "))
 	}
 }
 

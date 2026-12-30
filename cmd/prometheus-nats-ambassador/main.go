@@ -217,6 +217,7 @@ func main() {
 	if showDebug {
 		// Extra line prints showing the file and line number of the debug log
 		logger.SetLogLevel(logger.DEBUG)
+		logger.ForceTimestamp(true)
 		logger.Debug("Debug logging enabled")
 	} else {
 		logger.SetLogLevel(logger.INFO)
